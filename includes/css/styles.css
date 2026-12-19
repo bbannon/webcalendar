@@ -1,5 +1,9 @@
 /**
- * Static CSS styles used in WebCalendar.
+ * WebCalendar static CSS styles
+ *
+ * Since this is not a php file,
+ * this is technically not a docblock.
+ * I'm using the format for consistency.
  *
  * @author Craig Knudsen <cknudsen@cknudsen.com>
  * @copyright Craig Knudsen, <cknudsen@cknudsen.com>, http://k5n.us/webcalendar
@@ -7,1441 +11,1976 @@
  * @package WebCalendar
  */
 
-html {
-  -webkit-box-sizing: border-box;
-          box-sizing: border-box;
-  /* These are to prevent some 'spam site' complaints. */
-  background-color: #FFFFFE;
-  color: #000001;
+/**
+ * Better to have css properties / variables first
+ * to be more accessable to change.
+ *
+ * Leave font-size as "px" here and "rem" should scale properly elsewhere
+ *
+ * the first 3 variables moved from "styles.php", because they're static
+ */
+:root {
+  --def-font-size: 16px;
+  --def-font-family: system-ui, sans-serif;
+  --def-box-color: #888888;
+
+  --def-line-height: 1.5;
+
+  --bs-highlight-bg: var(--norm);
+  --bs-highlight-color: var(--warn);
+
+  --norm: black;
+  --fail: red;
+  --pass: green;
+  --warn: yellow;
+
+/* start from
+   @see https://utopia.fyi/type/calculator?c=360, 16, 1.2, 1240, 20, 1.25, 5, 2, &s=0.75|0.5|0.25, 1.5|2|3|4|6, s-l&g=s, l, xl, 12
+   with these:
+  --f--2-min: 11.11;
+  --f--2-max: 12.80;
+  --step--2: calc(
+    ((var(--f--2-min) / 16) * 1rem) +
+     (var(--f--2-max) - var(--f--2-min)) *
+      var(--fluid-bp)
+  );
+
+  --f--1-min: 13.33;
+  --f--1-max: 16.00;
+  --step--1: calc(
+    ((var(--f--1-min) / 16) * 1rem) +
+     (var(--f--1-max) - var(--f--1-min)) *
+      var(--fluid-bp)
+  );
+
+  --f-0-min: 16.00;
+  --f-0-max: 20.00;
+  --step-0: calc(
+    ((var(--f-0-min) / 16) * 1rem) +
+     (var(--f-0-max) - var(--f-0-min)) *
+      var(--fluid-bp)
+  );
+
+  --f-1-min: 19.20;
+  --f-1-max: 25.00;
+  --step-1: calc(
+    ((var(--f-1-min) / 16) * 1rem) +
+     (var(--f-1-max) - var(--f-1-min)) *
+      var(--fluid-bp)
+  );
+
+  --f-2-min: 23.04;
+  --f-2-max: 31.25;
+  --step-2: calc(
+    ((var(--f-2-min) / 16) * 1rem) +
+     (var(--f-2-max) - var(--f-2-min)) *
+      var(--fluid-bp)
+  );
+
+  --f-3-min: 27.65;
+  --f-3-max: 39.06;
+  --step-3: calc(
+    ((var(--f-3-min) / 16) * 1rem) +
+     (var(--f-3-max) - var(--f-3-min)) *
+      var(--fluid-bp)
+  );
+
+  --f-4-min: 33.18;
+  --f-4-max: 48.83;
+  --step-4: calc(
+    ((var(--f-4-min) / 16) * 1rem) +
+     (var(--f-4-max) - var(--f-4-min)) *
+      var(--fluid-bp)
+  );
+
+  --f-5-min: 39.81;
+  --f-5-max: 61.04;
+  --step-5: calc(
+    ((var(--f-5-min) / 16) * 1rem) +
+     (var(--f-5-max) - var(--f-5-min)) *
+      var(--fluid-bp)
+  );
+
+  then @see https://youtu.be/bLB90QwRki4?t=227
+  for how to modify them using the calc() you prefer */
+/* settings */
+  --fluid-vmin: 360px;
+  --fluid-vmax: 1240px;
+  --fluid-screen: 100vw;
+
+  --type-scale-sm: .875;
+  --type-scale-lg: 2.125;
+
+  /* static calculations below don't change often */
+
+  /* returns a value between 0 and 1 */
+  --fluid: progress(--fluid-screen, var(--fluid-vmin), var(--fluid-vmax));
+
+  --base: calc(1rem + var(--fluid) * .125rem);
+  --type-scale: calc(
+    var(--type-scale-sm) + var(--fluid) *
+   (var(--type-scale-lg) - var(--type-scale-sm))
+  );
+
+  --fs--2: calc(var(--base) * pow(var(--type-scale), -2));
+  --fs--1: calc(var(--base) * pow(var(--type-scale), -1));
+  --fs-0: var(--base);
+  --fs-1: calc(var(--base) * var(--type-scale));
+  --fs-2: calc(var(--base) * pow(var(--type-scale), 2));
+  --fs-3: calc(var(--base) * pow(var(--type-scale), 3));
+  --fs-4: calc(var(--base) * pow(var(--type-scale), 4));
+  /* end static calculations */
+
+  position: relative;
+
+  /* prevent some 'spam site' complaints */
+  background-color: light-dark(#fffffe, #000001);
+  color: light-dark(#000001, #fffffe);
+
+  /* defaults for MOST browsers */
+  background-color: inherit;
+  color: inherit;
+  caption-side: top;
+
+  /* We MAY not need these any more.
+     @see https://youtu.be/PtAcpV6TAGM */
+  box-sizing: border-box;
+  box-sizing: inherit;
+
+  font-family: var(--fonts, --def-font-family);
+  font-size: var(--fs-0, --def-font-size);
+  line-height: var(--def-line-height);
+  font: inherit; /* should be the default on MOST browsers, but just in case */
+
+  /* the rest of :root SHOULD all be progressive enhancements.
+     If your browser doesn't recognize them, they PROBABLY won't break anything.
+   */
+
+  /* @see https://youtu.be/qI5rXLJnxco */
+  min-block-size: 100svh;
+  max-inline-size: 100svh;
+  interpolate-size: allow-keywords;
+  scrollbar-gutter: stable;
+
+  /* @see https://youtu.be/opHu7HvFM60?t=445 */
+  accent-color: var(--act-clr, currentColor);
+  caret-color: var(--crt-clr, currentColor);
+  caret-shape: block;
+
+  color-scheme: light;
+  /* change to this when we get dark mode set up */
+  /* color-scheme: light dark; */
+
+  /* @see https://youtu.be/opHu7HvFM60?t=916 */
+  overscroll-behavior: contain;
+
+  /* @see https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/empty-cells */
+  empty-cells: hide; /* replaces all class="empty" */
+
+  /* @see https://youtu.be/cCAtD_BAHNw?t=519 */
   hanging-punctuation: first last;
+
+  /* @see https://youtu.be/qu1jE41O_8o?t=147 */
+  /* on parent element or :root
+     not much use without a child element with "scroll-snap-align"
+  scroll-snap-type: block mandatory;
+   */
+  /* on child element - insert where needed. Perhaps a carousel?
+  scroll-snap-align: center;
+   */
+
+  /* @see https://youtu.be/Tdpoa1j5fcU */
+  text-box: trim-both cap alphabetic;
+
+  /* @see https://youtu.be/Vzj3jSUbMtI?t=642 */
+  transition-behavior: allow-discrete;
 }
-*,
-*::before,
-*::after {
-  -webkit-box-sizing: inherit;
-          box-sizing: inherit;
+
+/* @see https://youtu.be/opHu7HvFM60?t=160 */
+@media (hover) {
+  button {
+    position: relative;
+    inline-size: 15ch;
+    aspect-ratio: 1;
+    border: none;
+    border-radius: 50%;
+    display: grid;
+    place-content: center;
+  }
+  & > label {
+      position: absolute;
+      inset: -3ch 0 auto;
+      opacity: 0;
+  }
 }
+
+/* On narrow viewports the two floated mini-calendars can't fit side by side
+   and drop into separate rows, pushing the main title far down.
+   Drop the floats on small screens so they lay out inline
+   and stack gracefully when space is tight.
+   Uses `inline-table` rather than `inline-block`
+   so the <caption> keeps its table-caption semantics
+   and `caption-side: top` is still honored (#640). */
+@media (max-inline-size: 576px) {
+  #nextmonth,
+  #prevmonth {
+    float: none;
+    display: inline-table;
+  }
+}
+
+/* @see https://youtu.be/qu1jE41O_8o?t=48 */
+@media (prefers-reduced-motion: no-preference) {
+  :has(:target) {
+    scroll-behavior: smooth;
+    scroll-padding-block-start: 2rem;
+  }
+}
+
+@media (print) {
+  :root {
+    orphans: 3;
+    widows: 2;
+  }
+}
+
+/* @see https://youtu.be/bLB90QwRki4 */
+@media screen and (min-inline-size: 1240px) {
+  :root {
+    --fluid-screen: calc(var(--fluid-vmax) * 1px);
+  }
+}
+
 html,
-body {
-  position:relative;
-  width:100%;
-  margin:0;
-  padding:0;
-  padding-bottom: 0.5em;
+body,
+th,
+td {
+  margin: 0;
+  border: 0;
+  padding: 0;
 }
-body{
+
+body {
+  padding: 0 0 .5em;
+}
+
+body,
+.container,
+.container-fluid,
+.dropdown-menu,
+.list-group,
+.list-group-item,
+.navbar,
+.sectioncontent {
   background-color: var(--bgcolor);
   color: var(--textcolor);
-  font: var(--def-font-size)/1.5 var(--def-font-family);
 }
 
-del {
-  text-decoration: line-through 2px var(--textcolor);
+a,
+.clickable,
+.dailymatrix,
+.matrixappts,
+.sorter {
+  cursor: pointer;
 }
 
-div.container-fluid, div.container, nav.navbar,
-  div.dropdown-menu, ul.dropdown-menu, .list-group, .list-group-item,
-  .sectioncontent {
-  background-color: var(--bgcolor)!important;
-  color: var(--textcolor)!important;
+a,
+nav,
+.current,
+.dailymatrix,
+.dayofmonth,
+.entry,
+.layerentry,
+.nav,
+.popup,
+.printer,
+.tooltip,
+.tooltipselect,
+.unapprovedentry,
+.weekcell {
+  text-decoration: none;
 }
-div.dropdown-divider {
-  border-top: 1px solid var(--box-default-color)!important;
+
+a:hover {
+  color: #0000ff;
 }
-li.nav-link {
-  border-top: 1px solid var(--box-default-color)!important;
+
+abbr,
+a[href^="https://owasp.org/"],
+.help,
+.tooltip,
+.tooltipselect {
+  cursor: help;
 }
+
+abbr[title] {
+  border-block: none;
+  text-decoration: underline;
+  text-decoration: underline dotted;
+}
+
+/* @see https://youtu.be/eWmDW4zEXt4?t=166 */
+article,
+footer,
+header,
+main,
+section {
+  container-type: inline-size;
+}
+
 /*
-Can't recall why this was added, but it makes the save button appear too far down
-to be seen in some forms.  For now, commenting out.  Probably delete this later...
-body, div.container-fluid, div.container {
-  min-height: 100%;
-  min-height: 100vh;
-}
+* Firefox's UA stylesheet can override Bootstrap's
+* `font-size: inherit` on native form widgets.
+* Re-assert inheritance so controls like the category selector
+* render at the parent's size on Firefox too.
 */
-label.text-info {
-  color: var(--textcolor)!important;
-  font: var(--def-font-size)/1.5 var(--def-font-family)!important;
-}
-a {
-  color: var(--textcolor);
-  text-decoration:none;
-}
-a.weekcell {
-  color: var(--weeknumber);
-}
-abbr {
-  cursor:help;
-}
-div {
-  border:0;
-}
-h1,h2,h3,h4,h5,h6 {
-  text-wrap: balance;
-}
-h2 {
-  color: var(--h2color);
-  font-size:1.875rem;
-}
-h3 {
-  font-size:1.500rem;
-}
-fieldset {
-  width:96%;
-}
-label {
-  font-weight:bold;
-}
-p {
-  max-inline-size: 65ch;
-  text-wrap: pretty;
-}
-textarea {
-  /*font-size:.75rem;*/
-  overflow:auto;
-}
-/* Firefox's UA stylesheet can override Bootstrap's `font-size:inherit`
-   on native form widgets. Re-assert inheritance so controls like the
-   category selector render at the parent's size on Firefox too. */
 button,
 input,
 optgroup,
 select,
 textarea {
-  font-family:inherit;
-  font-size:inherit;
-  line-height:inherit;
-}
-table {
-  border:0;
-  border-collapse:collapse;
-  border-spacing:0;
-  table-layout:fixed;
-}
-th,
-td {
-  margin:0;
-  border:0;
-  padding:0;
-}
-th,
-.layertable th {
-  background-color: var(--thbg);
-  color: var(--thfg);
-}
-th {
-  /*font-size:.8125rem;*/
-}
-td {
-  /*font-size:.6875rem;*/
-}
-.nav-link, li.nav-item.dropdown.show, li.nav-item.dropdown.show > ul,
-  #nav-project-menu > a {
-  font-size:.75rem !important;
-}
-ul,
-ul a {
-  /*font-size:.75rem;*/
-}
-.alt {
-  background-color: var(--cellbg);
-}
-.main {
-  clear:both;
-  width:100%;
-  border-right:1px solid var(--tablebg);
-  border-bottom:1px solid var(--tablebg);
-}
-.main th,
-.main td {
-  width:14%;
-  border-top: 1px solid var(--tablebg);
-  border-left: 1px solid var(--tablebg);
-  vertical-align:top;
-}
-.main th.empty {
-  width:1%;
-  border-top: 1px solid var(--tablebg);
-  border-left: 1px solid var(--tablebg);
-  vertical-align:top;
-}
-.minical td.weekend,
-#editentry th.weekend {
-   background-color: var(--weekendbg);
-}
-.minical td#today,
-#listunapproved .odd {
-  background-color: var(--todaycellbg);
-}
-.underline {
- text-decoration:underline;
-}
-.fixed {
-  width:10rem;
-  margin-right:0;
-}
-.cursoradd a, .clickable {
-  cursor:pointer;
-}
-.task {
-  color: var(--textcolor);
-}
-.warningBox {
-  background-color: #FFC0C0;
-  border: 1px solid #A04040;
-  color: #000;
-  margin: 20px;
-}
-#cat, #day dl.desc {
-  display:none;
+  font: inherit; /* These must be really stubborn if this is needed again! */
 }
 
-td.weekcell {
-  background-color: var(--weeknumber);
-  font-size:.625rem;
-  text-decoration:none;
-  width: 1%;
+button,
+input {
+  overflow: visible;
+}
+
+button,
+select {
+  text-transform: none;
+}
+
+caption {
+  color: var(--captions);
+}
+
+caption,
+.asstmode,
+.date,
+.helplist,
+.user,
+.viewname,
+#example_month {
+  margin-inline: auto;
+  font-weight: bold;
   text-align: center;
-  vertical-align: middle;
 }
 
+code,
+kbd,
+samp {
+  font-family: monospace, monospace;
+}
+
+del {
+  text-decoration: 2px line-through var(--textcolor);
+}
+
+/**
+ * Animate details / summary
+ *
+ * Don't add margin/padding to this,
+ * add it to the stuff inside "::details-content"
+ */
+details {
+  /* WIP
+  background: hsl(0 0% 5%);
+  color: hsl(0 0% 78%);
+  border: 1px solid hsl(0 0% 12%);
+  */
+  border-radius: .2rem;
+  padding: .5rem 1rem;
+  overflow: hidden;
+  summary {
+    margin-inline-start: 1rem;
+    display: list-item;
+    line-height: 1.3;
+    list-style-position: outside;
+    /* WIP
+    color: hsl( 0 0% 98%);
+    &::marker {
+      color: hsl(0 0% 40%);
+    }
+     */
+  }
+}
+
+details,
+main,
+.minical,
+.printer {
+  display: block;
+}
+
+div,
+img,
+table,
+.helplist,
+.topnav {
+  border: 0;
+}
+
+fieldset {
+  inline-size: 96%;
+  padding: .35em .75em .625em;
+}
+
+/* @see https://youtu.be/eWmDW4zEXt4?t=128 */
+figcaption,
+li,
+p {
+  max-inline-size: 65ch;
+  text-wrap: pretty;
+}
+
+h1 {
+  /* defaults
+  margin: .67em 0;
+  display: block;
+  font-size: 2em;
+  font-weight: bold;
+   */
+  font-size: var(--fs-4);
+}
+
+h2 {
+  /* defaults
+  margin: .83em 0;
+  display: block;
+  font-size: 1.5em;
+  font-weight: bold;
+   */
+  font-size: var(--fs-3);
+}
+
+h2,
+.asstmode,
+.categories,
+.user,
+.weekcell {
+  color: var(--h2color);
+}
+
+h3 {
+  /* defaults
+  margin: 1em 0;
+  display: block;
+  font-size: 1.17em;
+  font-weight: bold;
+   */
+  font-size: var(--fs-2);
+}
+
+h4 {
+  /* defaults
+  margin: 1.33em 0;
+  display: block;
+  font-size: 1em;
+  font-weight: bold;
+   */
+  font-size: var(--fs-0);
+}
+
+h5 {
+  /* defaults
+  margin: 1.67em 0;
+  display: block;
+  font-size: .83em;
+  font-weight: bold;
+   */
+  font-size: var(--fs--1);
+}
+
+h6 {
+  /* defaults
+  margin: 2.33em 0;
+  display: block;
+  font-size: .67em;
+  font-weight: bold;
+   */
+  font-size: var(--fs--2);
+}
+
+h1, h2, h3, h4, h5, h6 {
+  text-align: center;
+  text-wrap: balance;
+}
+
+:heading {
+/* experimental all h1 - h6, but class specificity (010) instead of tag (001) */
+  /* @see https://youtu.be/EWizRYh7IKA?t=71 */
+  margin-inline: auto;
+
+  /* @see https://youtu.be/eWmDW4zEXt4 */
+  text-wrap: balance;
+}
+
+hr {
+  block-size: 0;
+  box-sizing: content-box;
+  overflow: visible;
+}
+
+/* @see https://youtu.be/345V2MU3E_w */
 img {
   max-inline-size: 100%;
   block-size: auto;
 
-  /* These 2 presume pre-load a low-res image in an inline style="" on each img. */
-  /* We probably don't need them. Yet. */
-  /*
+/* these 2 presume pre-load a low-res image in an inline style="" on each img.
+   We probably don't need them. Yet. */
+/*
   background-repeat: no-repeat;
   background-size: cover;
-  */
+ */
 
-  shape-margin: 1rem;
+  font-style: italic; /* alt text */
   border: 0;
   vertical-align: middle;
+
+  shape-image-threshold: .0; /* How much opacity defines shape edge? */
+  shape-margin: 1rem;
+  shape-outside: none;
+
+  /* back to ours */
+  &.color {
+    inline-size: .9375rem;
+    block-size: .9375rem;
+  }
 }
-img.color {
-  width:.9375rem;
-  height:.9375rem;
+
+/* Settings/Preferences month preview for color.
+ * We have to override the values set in "styles.php"
+ * for some of these in the preview month since "styles.php"
+ * doesn't use variables because of the gradient functions in use.
+ */
+
+/* @see https://youtu.be/awNYtIAu6pI */
+input {
+  outline: 1px solid black;
+  &:is(:not(:placeholder-shown):user-valid, :user-valid) {
+    outline-color: var(--pass);
+  }
+  &:is(:not(:placeholder-shown):user-invalid, :user-invalid) {
+    outline-color: var(--fail);
+  }
+  &:focus:invalid {
+    outline-color: var(--warn);
+  }
 }
-#cat {
-  font-size:1.125rem;
+
+label,
+.bold,
+.current,
+.dayofmonth,
+.hasevents,
+.help,
+.popup dt,
+.prefix,
+.tooltip,
+.tooltipselect {
+  font-weight: bold;
 }
-#trailer {
-  margin:0;
-  padding:0;
+
+label,
+textarea,
+tr,
+td {
+  font-size: var(--fs-0);
 }
-#trailer label {
-  margin:0;
-  padding:0;
+
+legend {
+  max-inline-size: 100%;
+  color: inherit;
+  display: table;
+  white-space: normal;
 }
-#monthform {
-  clear:left;
-  margin-bottom:0;
+
+legend,
+[type="checkbox"],
+[type="radio"] {
+  box-sizing: border-box;
+  padding: 0;
 }
-#weekform {
-  margin-bottom:0;
-  text-align:center;
+
+mark {
+  background-color: var(--warn);
+  color: black;
 }
-#weekmenu,
-#monthmenu,
-#yearmenu {
-  margin-bottom:0;
-  /*font-size: small;*/
-  text-align:right;
+
+nav,
+.nav,
+.prefix,
+.printer,
+#menu {
+  color: var(--textcolor);
+  font-size: .875rem;
 }
-#viewr .main th a,
-#week .main th a,
-#weekdetails .main th a {
+
+pre {
+  font-family: monospace, monospace;
+}
+
+progress,
+sub,
+sup {
+  vertical-align: baseline;
+}
+
+small {
+  font-size: smaller;
+}
+
+sub {
+  inset-block-end: -.25em;
+}
+
+sub,
+sup {
+  position: relative;
+  font-size: 75%;
+  line-height: 0;
+}
+
+sup {
+  inset-block-start: -.5em;
+}
+
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+
+th {
+  background-color: var(--thbg);
   color: var(--thfg);
 }
-#yearform {
-  clear:right;
-  margin-bottom:0;
-  text-align:right;
+
+th,
+.row,
+:is(#pref, #viewr, #week) .today {
+  inline-size: 14%;
 }
-#menu {
-  clear:both;
+
+th,
+td,
+.alignmiddle,
+.day_glance_time,
+.matrixappts,
+.weekcell {
+  vertical-align: middle;
 }
-#menu,
-#menu a,
-.prefix,
-.printer {
-  color: var(--textcolor);
-  font-size:.875rem;
+
+td,
+.aligncenter,
+.byxxx th,
+.categories,
+.conf,
+.layertable,
+.matrixlegend,
+.priv,
+.pub,
+.rightsidetip,
+.timebar,
+.title,
+.weekcell,
+#weekform {
+  text-align: center;
 }
-.prefix {
-  font-weight:bold;
+
+template,
+.desc,
+[hidden],
+#cat {
+  display: none;
 }
-a#programname {
-  margin-top:.625rem;
-  font-size:.625rem;
+
+textarea {
+  min-inline-size: 40ch;
+  max-inline-size: 60ch;
+
+  /* @see https://youtu.be/qu1jE41O_8o?t=470 */
+  min-block-size: 3lh;
+  field-sizing: content;
+  resize: vertical;
+
+  overflow: auto;
 }
-.printer {
-  clear:both;
-  width:15ex;
-  display:block;
-  text-decoration:none;
+
+:is(.entry, .layerentry, .unapprovedentry) img {
+  margin-inline: .125rem;
 }
-.new {
-  float:right;
+
+:is(.next, .prev) img {
+  margin-block-start: .4375rem;
+  margin-inline-end: .1875rem;
 }
-.unapprovedentry {
-  padding-right:.1875rem;
-  color:#800000;
-/* Remove comments to set unapproved in italics.
-  font-style:italic;
-*/
-  /*font-size:.75rem;*/
-  text-decoration:none;
+
+:is(.user, .viewname) {
+  font-size: var(--fs-0);
 }
-.nounapproved {
-  font-weight:bold;
-  font-size:.875rem;
+
+.alignbottom {
+  vertical-align: bottom;
 }
-.entry {
-  color: var(--myevents);
-  font-size: 0.75em;
+
+.alignleft,
+.leftpadded,
+.matrixappts,
+.minitask
+.name,
+.row,
+.sample,
+.sorter,
+:is(#boss, #colors, #email, #header, #mcp, #settings, #subscribe) div {
+  text-align: start;
 }
-.entry,
-.layerentry {
-  padding-right:.1875rem;
-  font-size:.75rem;
-  text-decoration:none;
+
+.alignright,
+.pct {
+  text-align: end;
 }
-/* A canceled event stays on the calendar but is struck through. Declared
-   after .entry/.layerentry so its line-through wins over their none. The 2px
-   line in var(--textcolor) matches the `del` style above and stays crisp on
-   high-DPI displays, where a hairline strike was barely visible. */
+
+.aligntop {
+  vertical-align: top;
+}
+
+.alt,
+.eventattachment,
+.eventcomment,
+.layers,
+.matrixappts {
+  background-color: var(--cellbg);
+}
+
+.asstmode {
+  color: var(--h2color);
+  font-weight: bold;
+  text-align: center;
+}
+
+.boxall {
+  border: 1px solid var(--box-default-color);
+  padding-inline-start: .1875rem;
+}
+
+.boxblock {
+  border-block: 1px solid var(--box-default-color);
+}
+
+.boxinline {
+  border-inline: 1px solid var(--box-default-color);
+}
+
+.boxtop {
+  border-block-start: 1px solid var(--box-default-color);
+}
+
+.boxright {
+  border-inline-end: 1px solid var(--box-default-color);
+}
+
+.boxbottom {
+  border-block-end: 1px solid var(--box-default-color);
+}
+
+.boxleft {
+  border-inline-start: 1px solid var(--box-default-color);
+}
+
+.bullet {
+  inline-size: .3em;
+  block-size: .3em;
+}
+
+.button-icon,
+.button-icon-inverse {
+  inline-size: 14px;
+  block-size: 14px;
+  margin-inline-end: 10px;
+}
+
+.button-icon {
+  filter: invert(1);
+}
+
 .canceled,
 .canceled a {
-  text-decoration: line-through 2px var(--textcolor);
+/* A canceled event stays on the calendar but is struck through.
+   Declared after .entry/.layerentry so its line-through wins over their none.
+   The 2px line in var(--textcolor) matches the `del` style above and
+   stays crisp on high-DPI displays, where a hairline strike was barely visible.
+ */
+  text-decoration: 2px line-through var(--textcolor);
   opacity: .75;
 }
-.layerentry {
-  color:#006060;
+
+.categories,
+.user {
+  color: var(--h2color);
+  font-size: 1.125rem;
+  text-align: center;
 }
-.entry img,
-.layerentry img,
-.unapprovedentry img {
-  margin-right:.125rem;
-  margin-left:.125rem;
+
+.clickable {
+  padding-inline: 5px;
 }
+
+.colorpreview :is(th, td) {
+/* Color-picker live preview: * strip the server-baked gradient images from the sample month * so the var(--*) background-colors set in "styles.php" * show through and update live as the user edits a color. * Without this, when ENABLE_GRADIENTS is on, * the gradient image overlays and masks the color change. * Scoped to .colorpreview (the sample-month container in "admin.php" / * "pref.php") so the real calendar keeps its gradients. */  background-image: none;
+}
+
+.conf {
+  background-color: #ffff80;
+}
+
+.cookies {
+  font-size: .8125rem;
+}
+
+.dailymatrix {
+  background-color: var(--thbg);
+  cursor: pointer;
+  font-size: .75rem;
+  text-align: right;
+  text-decoration: none;
+}
+
+.dailymatrix {
+  background-color: var(--thbg);
+  font-size: var(--fs--1);
+  text-align: end;
+  &:hover {
+    background-color: #ccffcc;
+  }
+}
+/* WIP.dark {
+  color-scheme: dark;
+}
+.light {
+  color-scheme: light;
+}
+*/
+.dailymatrix:hover {
+  background-color: #CFC;
+}
+
+.date, .titleweek, .user, .viewname {
+  color: var(--h2color);
+  font-size: var(--fs-3);
+}
+
+.day_glance_time {
+  inline-size: 5%;
+  block-size: 2.5rem;
+  border-block-start: 1px solid var(--tablebg);
+  border-inline-start: 1px solid var(--tablebg);
+}
+
 .dayofmonth {
   color: var(--tablebg);
-  border:1px solid var(--tablebg);
-  border-width:0 1px 1px 0;
-  padding:0 .125rem 0 .1875rem;
-  font-weight:bold;
-  font-size:.75rem;
-  text-decoration:none;
-  vertical-align:top;
+  border: 1px solid var(--tablebg);
+  border-width: 0 1px 1px 0;
+  padding: 0 .125rem 0 .1875rem;
+  font-weight: bold;
+  font-size: .75rem;
+  text-decoration: none;
+  vertical-align: top;
 }
+
+.dayofmonth {
+  color: var(--tablebg);
+  border: 1px solid var(--tablebg);
+  border-width: 0 1px 1px 0;
+  padding: 0 .125rem 0 .1875rem;
+  font-weight: bold;
+  font-size: var(--fs--1);
+  &:hover {
+    border-color:  #0000ff;
+  }
+}
+
 .dayofmonth:hover {
-  border-right:1px solid #00F;
-  border-bottom:1px solid #00F;
+  border-right: 1px solid #00F;
+  border-bottom: 1px solid #00F;
 }
-.next img,
-#activitylog .next {
-  float:right;
+
+.desc {
+  margin: 0;
+  padding: 0;
+  & dd {
+    margin: 0;
+    padding-inline-start: 1.25rem;
+  }
+  & dt {
+    font-weight: bold;
+  }
 }
-.prev img,
-#activitylog .prev {
-  float:left;
+
+.dropdown-divider, .nav-link {
+  border-block-start: 1px solid var(--box-default-color);
 }
-.next img,
-.prev img {
-  margin-top:.4375rem;
-  margin-right:.1875rem;
+
+.dropdown-menu {
+  inset-block-start: 0;
+  inset-inline-end: 100%;
+  margin-inline: .1rem;
+}
+
+.dropdown-submenu {
+/* No 2nd level submenu built into Bootstrap v4.   Source: https://ricard.dev/bootstrap-4-second-level-menu-nav/ */  position: relative;
+  & a::after {
+    position: absolute;
+    inset-block-start: .8em;
+    inset-inline-start: 6px;
+    transform: rotate(-90deg);
+  }
+}
+
+.empty {
+  background-color: transparent;
+  color: var(--myevents);
+  font-size: .75em;
+}
+
+.entry, .layerentry {
+  padding-right: .1875rem;
+  font-size: .75rem;
+  text-decoration: none;
+}
+
+.entry, .layerentry, .unapprovedentry {
+  padding-inline-end: .1875rem;
+  font-size: var(--fs--1);
+  & img {
+    margin-inline: .125rem;
+  }
+}
+
+.eventattachment, .eventcomment {
+  border: 1px solid var(--tablebg);
+  padding: .25rem;
+}
+
+.fakebutton {
+  background-color: #d0d0d0;
+  color: #000000;
+  border: 2px outset #d0d0d0;
+  padding: .25rem .3125rem;
+  font-size: 11pt;
+  &:hover {
+    background-color: #a0a0a0;
+    border-color: #c0c0c0;
+  }
+}
+
+.filler {
+  border-block-end: 0;
+  padding: 0;
+}
+
+.fixed {
+  inline-size: 10rem;
+  margin-inline-end: 0;
+}
+
+.glance {
+  border-inline-end: 1px solid var(--tablebg);
+  border-block-end: 1px solid var(--tablebg);
+  & td {
+    border-block-start: 1px solid var(--tablebg);
+    border-inline-start: 1px solid var(--tablebg);
+    padding-inline-start: .1875rem;
+  }
+}
+
+.hasevents {
+  background-color: var(--haseventsbg);
+  font-weight: bold;
+}
+
+.header td {
+  margin: 0;
+  border-bottom: 0;
+  text-align: right;
+}
+
+.header th, .header td {
+  background-color: var(--cellbg);
+  border-bottom: .125rem solid #000000;
+  padding: 0;
+  font-size: .75rem;
+  text-align: center;
+}
+
+.help {
+  cursor: help;
+  font-weight: bold;
+  vertical-align: top;
+}
+
+.helpbody {
+  margin-block-end: 1rem;
+  font-weight: normal;
+  & div {
+    border: 1px solid #000000;
+  }
+  & label {
+    font-size: var(--fs-2);
+  }
+  & p {
+    margin: 1rem;
+  }
+}
+
+.helpbody {
+  vertical-align: top;
+}
+
+.helpbody label {
+  vertical-align: top;
+}
+
+.helpbody p {
+  margin: 1rem;
+}
+
+.helplist .current {
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.helplist {
+  border: 0;
+  font-size: 1.2rem;
+  & a {
+    font-weight: normal;
+  }
+}
+
+.helplist {
+  font-weight: bold;
+  text-align: center;
+}
+
+.helplist a, .underline {
+  text-decoration: underline;
+}
+
+.highlight td {
+/* style for week hover highlight */  background-color: #ffffbb;
+}
+
+.icon_text {
+  inline-size: .625rem;
+  block-size: .625rem;
+  border: 0;
+}
+
+.layerentry {
+  color: #006060;
+}
+
+.layers {
+  margin: .125rem .0625rem;
+  & h4 {
+    margin: 0 0 .3125rem;
+  }
+  & p {
+    margin: 0;
+    padding-inline-start: .3125rem;
+    font-size: var(--fs--1);
+    & label {
+      font-size: .8125rem;
+    }
+  }
+}
+
+.layers, .matrixlegend, .rightsidetip {
+  padding: .3125rem;
+}
+
+.layers, .prev, #helpbug label, #prevmonth {
+  float: inline-start;
+}
+
+.layertable {
+  & :is(th, td) {
+    padding: .3125rem 1.25rem;
+  }
+  & td {
+    background-color: var(--cellbg);
+  }
+}
+
+.leftpadded {
+  padding-inline-start: 3.125rem;
+}
+
+.location, .minical, #programname {
+  font-size: .625rem;
+}
+
+.main {
+  border-inline-end: 1px solid var(--tablebg);
+  border-block-end: 1px solid var(--tablebg);
+  & :is(th, td) {
+    border-block-start: 1px solid var(--tablebg);
+    border-inline-start: 1px solid var(--tablebg);
+  }
+}
+
+.main, .printer, #menu, #saver {
+  clear: both;
+}
+
+.mark {
+  background-color: var(--bs-highlight-bg);
+  color: var(--bs-highlight-color);
+  padding: .1875em;
+}
+
+.matrix {
+  block-size: 1px;
+  background-color: #000000;
+  & img {
+    inline-size: 100%;
+    block-size: 1px;
+  }
+}
+
+.matrixappts {
+  background-color: var(--cellbg);
+  cursor: pointer;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.matrixappts {
+  inline-size: 0;
+  &:hover {
+    background-color: #ccffcc;
+  }
+}
+
+.matrixd {
+  inline-size: 80%;
+  margin-inline: auto;
+  border-inline: 1px solid var(--tablebg);
+  border-block-end: 1px solid var(--tablebg);
+  & td {
+    border-block-end: 1px solid var(--tablebg);
+  }
+}
+
+.matrixledge {
+  border-inline-start: 1px solid #000000;
+}
+
+.matrixlegend {
+  background-color: #ffffff;
+  margin-block-start: 1.5625rem;
+  margin-inline: auto;
+  border: 1px solid #000000;
+  & img {
+    inline-size: .625rem;
+    block-size: .625rem;
+  }
+}
+
+.matrixlegend {
+  padding: .3125rem;
+  text-align: center;
+}
+
+.menuhref {
+  font-family: arial, verdana, sans-serif;
+}
+
+.minical {
+  font-size: .625rem;
+}
+
+.minical {
+  max-inline-size: 32%;
+  margin: 0 0 .3125rem;
+  & th, & td {
+    padding: 0 .125rem;
+    border: 1px solid var(--bgcolor);
+    text-align: center;
+  }
+  & th {
+    background-color: var(--bgcolor);
+    color: var(--textcolor);
+    border: 0;
+  }
+  & td {
+    background-color: var(--cellbg);
+    & a {
+      margin: 0;
+      padding: .1875rem;
+      display: block;
+    }
+  }
+}
+
+.minical td {
+  background-color: var(--cellbg);
+  border: 1px solid var(--bgcolor);
+  padding: 0 .125rem;
+}
+
+.minical td a {
+  margin: 0;
+  padding: .1875rem;
+  display: block;
+  text-align: center;
+}
+
+.minical th {
+  background-color: var(--bgcolor);
+  color: var(--textcolor);
+  text-align: center;
+}
+
+.minical th {
+  border: 0 solid var(--bgcolor);
+  padding: 0 .125rem;
+}
+
+.minitask {
+  inline-size: 98%;
+  margin-inline-start: 1px;
+  border: 1px solid #000000;
+  & td {
+    color: var(--textcolor);
+    border-block-end: 1px solid #000000;
+    padding: 0;
+    font-size: var(--fs--1);
+  }
+  & .header {
+    & :where(th, td) {
+      background-color: var(--cellbg);
+      border-block-end: .125rem solid #000000;
+      padding: 0;
+      font-size: var(--fs--1);
+      text-align: center;
+    }
+    & td {
+      margin: 0;
+      border-block-end: 0;
+      text-align: end;
+    }
+  }
+}
+
+.minitask td {
+  color: var(--textcolor);
+  border-bottom: 1px solid #000000;
+  padding: 0;
+  font-size: .75rem;
+  text-align: center;
+}
+
+.nav {
+  color: var(--textcolor);
+  font-size: .875rem;
+  text-decoration: none;
+}
+
+.nav-link, .nav-item.dropdown.show, .nav-item.dropdown.show > ul, #nav-project-menu > a {
+  font-size: var(--fs--1);
+}
+
+.new, .next, .rightsidetip, #nextmonth {
+  float: inline-end;
+}
+
+.next img, #activitylog .next {
+  float: right;
+}
+
+.note {
+  color: var(--tablebg);
+  margin: 0 1.5625rem;
+  border: 1px solid var(--tablebg);
+  padding: .625rem;
+}
+
+.nounapproved {
+  font-weight: bold;
+  font-size: .875rem;
+}
+
+.othermonth {
+  background-color: var(--othermonthbg);
+}
+
+.popup :is(dl, dt) {
+  margin: 0;
+  padding: 0;
+}
+
+.popup {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  background-color: var(--popupbg);
+  color: var(--popupfg);
+  border: 2px solid var(--popupfg);
+  border-radius: 8px;
+  -moz-border-radius: 8px;
+  padding: 1rem;
+  font-size: var(--fs--1);
+  visibility: hidden;
+  z-index: 20;
+  box-shadow: 5px 5px 5px var(--box-default-color);
+  & dd {
+    margin-inline-start: 1.25rem;
+  }
+  & dl, & dt {
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.popup {
+  text-decoration: none;
+}
+
+.popup dd {
+  margin-left: 1.25rem;
+}
+
+.popup dt {
+  font-weight: bold;
+}
+
+.prefix {
+  font-weight: bold;
+}
+
+.prefix, .printer, #menu, #menu a {
+  color: var(--textcolor);
+  font-size: .875rem;
+}
+
+.prev img, #activitylog .prev {
+  float: left;
+}
+
+.printer {
+  clear: both;
+  display: block;
+  text-decoration: none;
+}
+
+.printer {
+  inline-size: 15ex;
+}
+
+.priv {
+  background-color: #ff5050;
+}
+
+.pub {
+  background-color: #80ff80;
+}
+
+.rightsidetip {
+  inline-size: 15.625rem;
+  margin-block-start: .625rem;
+  margin-inline-end: 1.5625rem;
+  border: 1px solid var(--tablebg);
+  font-size: var(--fs--1);
+}
+
+.row {
+  block-size: 2.5rem;
+  vertical-align: middle;
+}
+
+.sample {
+  inline-size: 1rem;
+  text-align: left;
+}
+
+.small {
+  background: none;
+  font-size: .5rem;
+}
+
+.sorter {
+  margin: 0;
+  border-block-end: 0;
+  cursor: pointer;
+  text-align: left;
+}
+
+.sorterbottom {
+  border-block-end: 1px solid #000000;
+}
+
+.strikethrough {
+  text-decoration: line-through;
+}
+
+.task,
+.text-info
+#menu {
+  color: var(--textcolor);
+}
+
+.title {
+  inline-size: 99%;
+}
+
+.titleweek {
+  font-size: var(--fs-1);
+}
+
+.today {
+  background-color: var(--todaycellbg);
+}
+
+.tooltip {
+  inline-size: 14.6875rem;
+}
+
+.tooltip, .tooltipselect {
+  cursor: help;
+  font-weight: bold;
+  font-size: .6875rem;
+  text-decoration: none;
+}
+
+.tooltipselect {
+  vertical-align: top;
 }
 
 .tt {
   font-family: 'Lucida Console', monospace;
 }
 
-#activitylog .next,
-#activitylog .prev {
-  border:0;
-  font-weight:bold;
-  font-size:.875rem;
+.unapprovedentry {
+  padding-right: .1875rem;
+  color: #800000;
+  text-decoration: none;
 }
-#day .next img,
-#day .prev img {
-  margin-top:2.3125rem;
+
+.viewnav {
+  inline-size: 99%;
+  border: 0;
 }
-#day .monthnav .next img,
-#day .monthnav .prev img {
-  margin:0;
+
+.warningBox {
+  background-color: #ffc0c0;
+  color: #000000;
+  margin: 20px;
+  border: 1px solid #a04040;
 }
-.dailymatrix {
-  background-color: var(--thbg);
-  cursor:pointer;
-  font-size:.75rem;
-  text-align:right;
-  text-decoration:none;
+
+.weekcell {
+  inline-size: 3em;
+  background-color: var(--weeknumber);
+  color: var(--thfg);
+  margin: 0;
+  padding-inline: var(--fs-0);
+  font-size: var(--fs--1);
+  /* @see https://youtu.be/kdEVL1n1eXA */  /* Won't need to add <br> between .weekcell characters */  text-orientation: upright;
+  writing-mode: vertical-lr;
+  &::before {
+    /* Not included in array-of-days because sorting would screw it up */    /* Get this `date ( '"Y-m-d">\WKW', $date )` value      * from a 'data-week' attribute      * Figure out translate() later - probably before creating data-week?      */    /* WIP for exact 'content: ' format */    content: "<time dateformat="attr(data-week)"</time>";
+  }
 }
-.dailymatrix:hover {
-  background-color:#CFC;
+
+.weekend {
+  background-color: var(--weekendbg);
 }
-td.matrixappts {
-  width:0;
-  background-color: var(--cellbg);
-  cursor:pointer;
-  text-align:left;
-  vertical-align:middle;
+
+[type="search"] {
+  outline-offset: -2px;
 }
-td.matrixappts:hover {
-  background-color:#CFC;
+
+#about p {
+  margin: .0625rem;
 }
-td.matrix {
-  height:1px !important;
-  background-color:#000;
+
+#accountiframe {
+  block-size: 13.125rem;
 }
-.matrix img {
-  width:100%;
-  height:1px;
+
+#accountiframe, #useriframe {
+  inline-size: 90%;
+  border: 0;
 }
-a.matrix img {
-  width:100%;
-  height:.5rem;
+
+#activitylog :is(.next, .prev) {
+  border: 0;
+  font-weight: bold;
+  font-size: .875rem;
 }
-.matrixd {
-  margin-right:auto;
-  margin-left:auto;
-  border-right:1px solid var(--tablebg);
-  border-left:1px solid var(--tablebg);
-  border-bottom:1px solid var(--tablebg);
+
+#admin .colorpreview {
+  float: right;
+  inline-size: 45%;
+  background: var(--bgcolor);
+  margin: 0;
 }
-.matrixd td {
-  border-bottom: 1px solid var(--tablebg);
+
+#admin .text-muted, #at1, #at1a, #com1, #com1a {
+  margin-left: 25%;
 }
-.matrixledge {
-  border-left:1px solid #000;
+
+#admin, #pref {
+:is(input, select) {
+    margin: 0 .1875rem;
+  }
+  & td {
+    block-size: 1.875rem;
+  }
+  & th, & td {
+    font-size: var(--fs--1);
+  }
 }
-.matrixlegend {
-  margin-top:1.5625rem;
-  margin-right:auto;
-  margin-left:auto;
-  border:1px solid #000;
-  padding:.3125rem;
-  background-color:#FFF;
-  text-align:center;
+
+#adminhome {
+  table {
+    background-color: var(--cellbg);
+    border: 1px solid #000000;
+    padding: .3125rem;
+  }
+  & td {
+    padding: 1.25rem;
+    & a {
+      border: 1px solid;
+      border-color: #eee #777 #777 #eee;
+      padding: .625rem;
+      &:hover {
+      background-color: #aaa;
+      border-color: #777 #eee #eee #777;
+      }
+    }
+  }
 }
-.matrixlegend img {
-  width:.625rem;
-  height:.625rem;
+
+:is(#boss, #email, #header, #mcp, #settings, #subscribe) table {
+  border-collapse: separate;
+  border-spacing: 1px;
+  padding: 2px;
 }
-.nav {
-  color: var(--textcolor);
-  font-size:.875rem;
-  text-decoration:none;
+
+#cancelImage {
+  position: relative;
+  inset-block-start: 10px;
+  inset-inline-end: -20px;
 }
-.popup {
-  position:absolute;
-  top:0;
-  left:0;
-  color: var(--popupfg);
-  border:2px solid var(--popupfg);
-  background-color: var(--popupbg);
-  padding:1.0rem;
-  font-size:.75rem;
-  text-decoration:none;
-  visibility:hidden;
-  z-index:20;
-  border-radius:8px;
-  -moz-border-radius:8px;
-  box-shadow: 5px 5px 5px var(--box-default-color);
+
+#cat {
+  font-size: 1.125rem;
 }
-.popup dl,
-.popup dt {
-  margin:0;
-  padding:0;
-}
-.popup dt {
-  font-weight:bold;
-}
-.popup dd {
-  margin-left:1.25rem;
-}
-.tooltip,
-.tooltipselect {
-  cursor:help;
-  font-weight:bold;
-  font-size:.6875rem;
-  text-decoration:none;
-}
-.tooltip {
-  width:7.5rem;
-}
-.tooltipselect {
-  vertical-align:top;
-}
-.user,
-.categories {
-  color: var(--h2color);
-  font-size:1.125rem;
-  text-align:center;
-}
-.asstmode {
-  color: var(--h2color);
-  font-weight:bold;
-  text-align:center;
-}
-.help {
-  font-weight:bold;
-  vertical-align:top;
-}
-.helpbody {
-  margin-bottom:1rem;
-  font-weight:normal;
-  vertical-align:top;
-}
-.helpbody div {
-  border:1px solid #000;
-}
-.helpbody label {
-  font-size:1.1rem;
-  vertical-align:top;
-}
-.helpbody p {
-  margin:1rem;
-}
-.helplist {
-  border:0;
-  font-weight:bold;
-  font-size:1.2rem;
-  text-align:center;
-}
-.helplist a {
-  font-weight:normal;
-  text-decoration:underline;
-}
-.helplist a.current {
-  font-weight:bold;
-  text-decoration:none;
-}
-#helpbug form {
-  margin-bottom:1rem;
-}
-#helpbug label {
-  clear:left;
-  float:left;
-  width:32%;
-}
-#helpbug p {
-  margin:0 1rem;
-}
-img.help {
-  cursor:help;
-}
-.sample {
-  text-align:left;
-  width:1rem;
-}
-.standard {
-  background-color: var(--cellbg);
-  border:1px solid var(--tablebg);
-  font-size:.75rem;
-}
-.standard th {
-  border:0;
-  border-bottom:1px solid var(--tablebg);
-  padding:0;
-  font-size:1.125rem;
-}
- /* style for week hover highlight */
-tr.highlight td {
-  background-color:#ffb !important;
-}
-.minical {
-  margin:0 0 .3125rem 0;
-  font-size:.625rem;
-}
-.minical caption a {
-  color: var(--captions);
-  font-weight:bold;
-}
-.minical caption {
-  caption-side: top;
+
+#dateselectorMonthName {
+  background-color: #000080;
+  color: #ffffff;
+  font-weight: bold;
+  font-size: 10pt;
   text-align: center;
 }
-.minical th {
-  border:0 solid var(--bgcolor);
-  padding:0 .125rem;
+
+#day .next img, #day .prev img {
+  margin: 0;
 }
-.minical th,
-.minical td.empty {
-  background-color: var(--bgcolor) !important;
-  color: var(--textcolor);
-  text-align:center;
+
+#day {
+.glance td {
+    inline-size: 86%;
+    block-size: 2.5rem;
+  }
+  & .minical {
+    margin-inline: auto;
+    & caption {
+      background-color: var(--thbg);
+      color: var(--thfg);
+      font-weight: bold;
+      font-size: 2.9375rem;
+    }
+    & :is(.next, .prev) img {
+      margin: 0;
+    }
+    & .selectedday {
+      border: .125rem solid var(--tablebg);
+    }
+  }
+  & .minicalcontainer {
+    border: 1px solid #000000;
+    padding: .1875rem;
+  }
+  & .monthnav {
+    th {
+      border: 0;
+      padding: .1875rem;
+      text-align: center;
+    }
+  }
+  & :is(.next, .prev) img {
+    margin-block-start: 2.3125rem;
+  }
+  & .title {
+    margin-block-start: .1875rem;
+  }
 }
-.minical th.empty {
-  background-color:transparent !important;
+
+#default-user-settings, #em_smtp {
+  font-size: .85rem;
 }
-.minical td {
-  background-color: var(--cellbg);
-  border:1px solid var(--bgcolor);
-  padding:0 .125rem;
+
+#example_month {
+  background-color: var(--bgcolor);
+  margin: 3rem 1rem 0;
+  & p {
+    color: var(--h2color);
+  }
 }
-.minical td a {
-  margin:0;
-  padding:.1875rem;
-  display:block;
-  text-align:center;
+
+#example_month, #month_main, #monthtitle {
+  float: inline-end;
+  inline-size: 45%;
 }
-.minical td.hasevents {
-  font-weight:bold;
+
+#helpbug {
+  form {
+    margin-block-end: 1rem;
+  }
+  & label {
+    clear: inline-start;
+    inline-size: 32%;
+  }
+  & p {
+    margin: 0 1rem;
+  }
 }
-.minitask {
-  width:98%;
-  margin-left:1px;
-  border:1px solid #000;
+
+#helpbug label {
+  float: left;
 }
-.minitask tr.header th,
-.minitask tr.header td {
-  background-color: var(--cellbg);
-  border-bottom:.125rem solid #000;
-  padding:0;
-  font-size:.75rem;
-  text-align:center;
+
+#helpbug p {
+  margin: 0 1rem;
 }
-.minitask tr.header td {
-  margin:0;
-  border-bottom:0;
-  text-align:right;
+
+#listunapproved :nth-child(odd), #today {
+  background-color: var(--todaycellbg);
 }
-.sorter {
-  margin:0;
-  border-bottom:0;
-  cursor:pointer;
-  text-align:left !important;
+
+:is(#login, #register) table {
+/* NOTE: the legacy #layers #layertable rules * (navy outset header, gray odd/even cells) were removed here. * The layer list is now a Bootstrap ".table table-striped" table * (see the JS in "layers.php") and the JS no longer emits td.odd/td.even, * so those pre-Bootstrap rules only fought the Bootstrap * styling (navy/outset header). * They had been dormant for years because the body id was CamelCase;
+ * lowercasing it (so other page CSS works) revived them * on this page, hence the removal. */  border: 1px solid var(--tablebg);
+  font-size: var(--fs--1);
 }
-.sorterbottom {
- border-bottom:1px solid #000 !important;
+
+#menu {
+  clear: both;
 }
-.minitask td {
-  color: var(--textcolor);
-  border-bottom:1px solid #000;
-  padding:0;
-  font-size:.75rem;
-  text-align:center;
+
+:is(#month, #viewl) .minical {
+  margin: 0 .25rem;
+  border: 0;
+  & caption {
+    margin-inline-start: 4ex;
+  }
 }
-.minitask td.filler {
-  border-bottom:0;
-  padding:0;
+
+#month_main {
+  & td {
+    background-color: var(--cellbg);
+  }
+}
+
+#month_main td, /* Settings/Preferences month preview for color. * We have to override the values set in "styles.php" for * some of these in the preview month since "styles.php" doesn't * use variables because of the gradient functions in use. */:is(#month, #viewl) td {
+  block-size: 6rem;
+  font-size: var(--fs--1);
+}
+
+#monthform {
+  clear: inline-start;
+  margin-block-end: 0;
+}
+
+#monthgrid td {
+  padding: 0 .3125rem;
+}
+
+#monthgrid td {
+  padding: 0 .3125rem;
+  vertical-align: top;
+}
+
+#monthmenu, #weekmenu, #yearmenu {
+  margin-block-end: 0;
+  text-align: end;
+}
+
+#monthmenu, #weekmenu, #yearmenu {
+  margin-bottom: 0;
+  text-align: right;
+}
+
+#monthmenu,#weekmenu,#yearmenu {
+  margin-block-end: 0;
+  text-align: right;
+}
+
+#monthtitle {
+  color: var(--h2color);
+  font-weight: bold;
+  text-align: center;
+}
+
+#nextmonth {
+  float: right;
+}
+
+#participantTable {
+  inline-size: 100%;
+}
+
+#pref .colorpreview {
+  inline-size: 50%;
+  padding-block-start: 1rem;
+  text-align: center;
+  vertical-align: top;
+  & p{
+    color: var(--h2color);
+    font-weight: bold;
+    text-align: center;
+  }
 }
 
 #pref .form-group {
   text-align: left;
 }
-/* Settings/Preferences month preview for color.
- * We have to override the values set in styles.php for
- * some of these in the preview month since styles.php doesn't
- * use variables because of the gradient functions in use.
- */
-#admin table#month_main td.today,
-#pref table#month_main td.today {
-  background-color: var(--todaycellbg) !important;
-}
-#admin table#month_main td.weekend,
-#pref table#month_main td.weekend {
-  background-color: var(--weekendbg) !important;
-}
-#admin table#month_main td.othermonth,
-#pref table#month_main td.othermonth {
-  background-color: var(--othermonthbg) !important;
-}
-#admin table#month_main th,
-#admin table#month_main th.weekend,
-#pref table#month_main th,
-#pref table#month_main th.weekend {
-  background-color: var(--thbg) !important;
-}
-#admin table#month_main td,
-#pref table#month_main td {
-  background-color: var(--cellbg) !important;
-}
-#admin table#month_main td.hasevents,
-#pref table#month_main td.hasevents {
-  background-color: var(--haseventsbg) !important;
-}
-#admin table#month_main td.weekcell,
-#pref table#month_main td.weekcell {
-  background-color: var(--weeknumber) !important;
+
+#pref td {
+  block-size: 1.875rem;
+  font-size: var(--fs--1);
 }
 
-/* Color-picker live preview: strip the server-baked gradient images from the
- * sample month so the var(--*) background-colors set in styles.php show through
- * and update live as the user edits a color. Without this, when
- * ENABLE_GRADIENTS is on, the gradient image overlays and masks the color
- * change. Scoped to .colorpreview (the sample-month container in admin.php /
- * pref.php) so the real calendar keeps its gradients. */
-.colorpreview .main td,
-.colorpreview .main th {
-  background-image: none !important;
-}
-
-#admin table,
-#pref table {
-  vertical-align:top;
-}
-#admin input,
-#admin select,
-#pref input,
-#pref select {
-  margin:0 .1875rem;
-}
-#admin .main td,
-#pref .main td {
-  height:1.875rem;
-}
-#admin .main td,
-#admin .main th,
-#pref .main td,
-#pref .main th {
-  font-size:.75rem;
-}
-#admin #month_main, #monthtitle {
-  width: 45%;
-  float: right;
-}
-#admin .empty,
-#pref .empty {
-  border-top:transparent !important;
-  border-left:transparent !important;
-}
-#admin .main td.weekcell,
-#pref .main td.weekcell {
-  color: var(--h2color);
-  margin:0;
-  text-align:center;
-  text-decoration:none;
-  vertical-align:middle;
-}
-#admin #em_smtp { font-size:.85rem; }
-#admin #default-user-settings { font-size:.85rem; }
-#admin .main th.weekcell,
-#pref .main th.weekcell {
-  background-color:transparent;
-}
-#admin .main td.empty,
-#admin .main td.weekcell,
-#admin .main th.empty,
-#admin .main th.weekcell,
-#pref .main td.empty,
-#pref .main td.weekcell,
-#pref .main th.empty,
-#pref .main th.weekcell {
-  width:1%;
-}
-#admin #saver {
-  clear:both;
-  margin-top:1rem;
-}
-#example_month {
-  float:right;
-  width:45%;
-  background-color: var(--bgcolor);
-  margin:3rem 1rem 0;
-}
-#example_month p {
-  color: var(--h2color);
-  font-weight:bold;
-  text-align:center;
-}
-#pref .tooltip {
-  width:14.6875rem;
-  vertical-align:top;
-}
-.embactlog {
-  width:100%;
-  border-right:1px solid var(--tablebg);
-  border-bottom:1px solid var(--tablebg);
-  border-spacing:0;
-}
-.embactlog tr {
-  background-color:#FFF;
-}
-.embactlog .odd {
-  background-color:#EEE;
-}
-.embactlog th {
-  width:14%;
-  border-top:1px solid var(--tablebg);
-  border-bottom:1px solid var(--tablebg);
-  border-left:1px solid var(--tablebg);
-  padding:.0625rem .1875rem;
-}
-.embactlog th.action,
-.embactlog th.cal,
-.embactlog th.usr {
-  width:7%;
-}
-.embactlog td {
-  border-left:1px solid var(--tablebg);
-  padding:.0625rem .1875rem;
-}
-#day div.minicalcontainer {
-  border:1px solid #000;
-  padding:.1875rem;
-  vertical-align:top;
-}
-#day table.minical {
-  margin-right:auto;
-  margin-left:auto;
-}
-#day .minical caption {
-  background-color: var(--thbg);
-  color: var(--thfg);
-  margin-right:auto;
-  margin-left:auto;
-  font-weight:bold;
-  font-size:2.9375rem;
-}
-#day .minical td.selectedday {
-  border:.125rem solid var(--tablebg);
-}
-#day .monthnav th {
-  border:0;
-  padding:.1875rem;
-  text-align:center;
-}
-.menuhref {
-  font-family:arial, verdana, sans-serif;
-}
-#datesel td.field {
-  font-size:.75rem;
-}
-.glance {
-  width:100%;
-  border-right:1px solid var(--tablebg);
-  border-bottom:1px solid var(--tablebg);
-}
-.glance th.empty {
-  background-color: var(--bgcolor) !important;
-  border-top:1px solid var(--bgcolor) !important;
-  border-left:1px solid var(--bgcolor) !important;
-}
-.glance th.row {
-  width:14%;
-  height:2.5rem;
-  border-top:1px solid var(--tablebg);
-  border-left:1px solid var(--tablebg);
-  vertical-align:middle;
-}
-.glance td {
-  border-top:1px solid var(--tablebg);
-  border-left:1px solid var(--tablebg);
-  padding-left:.1875rem;
-  vertical-align:top;
-}
-th.day_glance_time {
-  width: 5% !important;
-  height:2.5rem;
-  border-top:1px solid var(--tablebg);
-  border-left:1px solid var(--tablebg);
-  vertical-align:middle;
-}
-#day .glance td {
-  width:86%;
-  height:2.5rem;
-}
-#day dl.desc {
-  margin:0;
-  padding:0;
-}
-#day dl.desc dt {
-  font-weight:bold;
-}
-#day dl.desc dd {
-  margin:0;
-  padding-left:1.25rem;
-}
-#year #monthgrid td {
-  padding:0 .3125rem;
-  vertical-align:top;
-}
-#year .minical tr {
-  vertical-align:top;
-}
-#pref .main th,
-#viewv .main th,
-#viewl .main th,
-#month .main th {
-  width:14%;
-}
-#vieww .main th,
-#week .main th {
-  width:12%;
-}
-#viewr th.small {
-  background-color:none;
-  font-size:.5rem;
-}
-#viewd .main th {
-  border-right:1px solid var(--tablebg);;
-  padding:.0625rem;
-}
-#day .main th.empty,
-#month .main th.empty,
-#pref .main th.weekcell,
-#viewl .main th.empty {
-  width:1%;
-  border-top:0;
-  border-left:0;
-  background-color:transparent !important;
-}
-#month .main td.weekcell,
-#pref .main td.weekcell,
-#viewl .main td.weekcell {
-  width:1%;
-  color: var(--h2color);
-  margin:0;
-  font-size:.75rem;
-  text-align:center;
-  text-decoration:none;
-  vertical-align:middle;
-}
-#pref .main td.empty,
-#pref .main th.empty {
-  width:1%;
-  border-top-color:transparent !important;
-  border-left-color:transparent !important;
-}
-#pref .main td.weekcell,
-#pref .main th.weekcell {
-  width:1%;
-}
-#viewv .main th.empty,
-#viewm .main th.empty,
-#vieww .main th.empty,
-#viewr .main th.empty,
-#week .main th.empty {
-  width:5%;
-  border-top:1px solid var(--bgcolor) !important;
-  border-left:1px solid var(--bgcolor) !important;
-  background-color:transparent !important;
-  background: none;
-}
-#week .main th.row {
-  width:5%;
-  height:2.5rem;
-  vertical-align:top;
-}
-#viewt.main {
-  margin:0;
-  padding:0;
-}
-#vieww .main th.row,
-#viewv .main th.row,
-#viewm .main th.row,
-#viewt .main th {
-  width:10%;
-  vertical-align:top;
-}
-#viewv .main th.row {
-  padding:0 .3125rem;
-  text-align:left;
-}
-#viewd .main th.row {
-  border-right-width:0;
-  text-align:left;
-}
-#viewr th.row {
-  height:2.5rem;
-  vertical-align:top;
-}
-#vieww .main th.today,
-#viewm .main th.today,
-#viewv .main th.today {
-  width:10%;
-}
-#pref .main th.today,
-#viewr .main th.today,
-#week .main th.today {
-  width:14%;
-}
-#year .minical td {
-  text-align:center;
-  vertical-align:top;
-}
-#pref .main td {
-  height:1.875rem;
-  font-size:.75rem;
-}
-#viewl .main td,
-#month .main td, #month #month_main td {
-  height:6.0rem;
-  font-size:.75rem;
-  vertical-align:top;
-}
-#vieww .main td,
-#week .main td,
-#viewr .main td,
-#viewm .main td,
-#viewv .main td {
-  font-size:.75rem;
-  padding-left:.1875rem;
-}
-#viewl #prevmonth {
-  float:left;
-}
-#viewl #nextmonth {
-  float:right;
-}
-table#nextmonth {
-  float: right;
-}
-table#prevmonth {
+#prevmonth {
   float: left;
 }
-/* On narrow viewports the two floated mini-calendars can't fit side by
-   side and drop into separate rows, pushing the main title far down.
-   Drop the floats on small screens so they lay out inline and stack
-   gracefully when space is tight. Uses `inline-table` rather than
-   `inline-block` so the <caption> keeps its table-caption semantics
-   and `caption-side: top` is still honored (#640). */
-@media (max-width: 576px) {
-  table#prevmonth,
-  table#nextmonth {
-    float:none;
-    display:inline-table;
-    vertical-align:top;
-  }
+
+#programname {
+  margin-block-start: .625rem;
+  font-size: .625rem;
 }
-#month .minical caption,
-#viewl .minical caption {
-  margin-left:4ex;
-}
-#year .minical {
-  display:block;
-}
-#year .minical caption {
-  margin:0 auto;
-}
-#viewl .minical,
-#month .minical {
-  margin:0 .25rem;
-  border:0;
-}
-.dateselIcon {
-  cursor: pointer;
-  margin-left: 5px;
-}
-.topnav {
-  border:0;
-}
-.title {
-  width:99%;
-  text-align:center;
-}
-#day .title {
-  margin-top:.1875rem;
-  text-align:center;
-}
-.title .date,
-#day .title .date {
-  color: var(--h2color);
-  font-weight:bold;
-  font-size:1.5rem;
-  text-align:center;
-}
-.title .titleweek {
-  color: var(--h2color);
-  font-size:1.25rem;
-}
-.title .viewname,
-.title .user,
-#day .title .user {
-  color: var(--h2color);
-  font-weight:bold;
-  font-size:1.125rem;
-  text-align:center;
-}
-#weekdetails .main {
-  width:90%;
-}
-#weekdetails .main th {
-  width:100%;
-  padding:.125rem;
-}
-#weekdetails .main td {
-  height:4.6875rem;
-}
-#viewt table.timebar {
-  width:100%;
-}
-#viewt table.timebar th {
-  width:10%;
-}
-#viewt div table th {
-  width:10%;
-}
-#viewt div table td {
-  width:90%;
-}
-#viewt table.timebar dh {
-  width:90%;
-}
-#viewt td.timebar {
-  width:90%;
-  background-color:#FFF;
-  color:#999;
-  font-size:.625rem;
-  text-align:center;
-}
-#viewt .yardstick td {
-  border:1px solid #999;
-  padding:0;
-}
-#viewt td.entry {
-  padding:0;
-}
-#viewt table.timebar a {
-  text-align:inherit !important;
-}
-.viewnav {
-  width:99%;
-  border:0;
-}
-#login table,
-#register table {
-  border:1px solid var(--tablebg);
-  font-size:.75rem;
-}
-#login #save-cookies {
-  font-size:.66rem;
+
+#save-cookies {
+  font-size: .66rem;
   font-weight: normal;
 }
-.cookies {
-  font-size:.8125rem;
+
+#saver {
+  margin-block-start: 1rem;
 }
-.strikethrough {
-  text-decoration:line-through;
-}
-.pub {
-  background-color:#80FF80;
-  text-align:center;
-}
-.conf {
-  background-color:#FFFF80;
-  text-align:center;
-}
-.priv {
-  background-color:#FF5050;
-  text-align:center;
-}
-.boxtop {
-  border-top:1px solid var(--box-default-color);
-}
-.boxright {
-  border-right:1px solid var(--box-default-color);
-}
-.boxbottom {
-  border-bottom:1px solid var(--box-default-color);
-}
-.boxleft {
-  border-left:1px solid var(--box-default-color);
-}
-.boxall {
-  border:1px solid var(--box-default-color);
-  padding-left:.1875rem;
-}
-.leftpadded {
-  padding-left:3.125rem;
-  text-align:left;
-}
-.location {
- font-size:.625rem;
-}
-.byxxx th,
-.byxxx td {
-  text-align:center;
-}
-.icon_text {
-  width:.625rem;
-  height:.625rem;
-  border:0;
-}
-.alignbottom {
-  vertical-align:bottom;
-}
-.aligncenter {
-  text-align:center;
-}
-.alignleft,
-.minitask td.name {
-  text-align:left;
-}
-.alignmiddle {
-  vertical-align:middle;
-}
-.alignright,
-.minitask td.pct {
-  text-align:right;
-}
-.aligntop {
-  vertical-align:top;
-}
-.bold {
-  font-weight:bold;
-}
-#about p {
-  margin:.0625rem;
-}
+
 #scroller {
-  position:absolute;
-  width:100%;
+  position: absolute;
+  inline-size: 100%;
 }
-.layers {
-  float:left;
-  background-color: var(--cellbg);
-  margin:.125rem .0625rem;
-  padding:.3125rem;
-}
-.layers h4 {
-  margin:0 0 .3125rem;
-}
-.layers p {
-  margin:0;
-  padding-left:.3125rem;
-  font-size:.75rem;
-}
-.layers p label {
-  font-size:.8125rem;
-}
+
 #securityAudit {
-  border:1px solid #c0c0c0;
-}
-#securityAudit th {
-  background-color:#d0d0d0;
-}
-#securityAudit tr.odd td {
-  background-color:#e0e0e0;
-}
-#securityAuditNotes {
-  margin:1.25rem;
-  border:1px solid var(--tablebg);
-}
-#securityAuditNotes li {
-  margin-top:.25rem;
-  margin-bottom:.25rem;
-}
-#accountiframe,
-#useriframe {
-  width:90%;
-  border:0;
-}
-#accountiframe {
-  height:13.125rem;
-}
-#useriframe {
-  height:17.5rem;
-}
-.note {
-  color: var(--tablebg);
-  margin:0 1.5625rem;
-  border:1px solid var(--tablebg);
-  padding:.625rem;
-}
-.rightsidetip {
-  float:right;
-  width:15.625rem;
-  margin-top:.625rem;
-  margin-right:1.5625rem;
-  border:1px solid var(--tablebg);
-  padding:.3125rem;
-  font-size:.6875rem;
-  text-align:center;
-}
-.layertable {
-   text-align:center;
-}
-.layertable td {
-  background-color: var(--cellbg);
-}
-.layertable th,
-.layertable td {
-  padding:.3125rem 1.25rem;
-}
-/* NOTE: the legacy #layers #layertable rules (navy outset header, gray
- * odd/even cells) were removed here. The layer list is now a Bootstrap
- * ".table table-striped" table (see the JS in layers.php) and the JS no longer
- * emits td.odd/td.even, so those pre-Bootstrap rules only fought the Bootstrap
- * styling (navy/outset header). They had been dormant for years because the
- * body id was CamelCase; lowercasing it (so other page CSS works) revived them
- * on this page, hence the removal. */
-.fakebutton {
-   border:2px #d0d0d0 outset;
-   /*border-color:#e0e0e0 #808080 #808080 #e0e0e0;*/
-   padding-right:.3125rem;
-   padding-left:.3125rem;
-   padding:.25rem;
-   background-color:#d0d0d0;
-   color:#000;
-   font-size:11pt;
-}
-.fakebutton:hover {
-   background-color:#a0a0a0;
-   border:2px #c0c0c0 outset;
-}
-.eventattachment {
-  background-color: var(--cellbg);
-  border:1px solid var(--tablebg);
-  padding:.25rem;
-}
-.eventcomment {
-  background-color: var(--cellbg);
-  border:1px solid var(--tablebg);
-  padding:.25rem;
-}
-#adminhome table,
-#adminhome td a {
-  background-color: var(--cellbg);
-}
-#adminhome table {
-  border:1px solid #000;
-  padding:.3125rem;
-}
-#adminhome table td {
-  padding:1.25rem;
-}
-#adminhome table td,
-#adminhome td a {
-  text-align:center;
-}
-#adminhome td a {
-  border:1px solid;
-  border-color:#EEE #777 #777 #EEE;
-  padding:.625rem;
-}
-#adminhome td a:hover {
-  border-color:#777 #eee #eee #777;
-  background-color:#aaa;
-}
-#login label,
-#login textarea,
-#login tr,
-#login td {
-  font-size:1rem;
-}
-a:hover {
-  color:#00f;
-}
-table.ThemeMenubar {
-  table-layout:auto;
-  font-size: 80% !important;
-}
-#editCatsDiv #innerDiv {
-  border:1px solid;
-  border-color:#E0E0E0 #808080 #808080 #E0E0E0;
-  background-color:#ffffff;
-  padding: 5px;
-  font-size: 80%;
-}
-
-/*date selection "popup"*/
-#dateselOverlay {
-  position: absolute;
-  margin: auto;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 10001;
-/*
-  background-color: #fff;
-  opacity: 0.50;
-*/
-}
-
-#dateselDiv {
-  display: none;
-  width: 150px;
-  /*height: 300px;*/
-  /*background-color: #d0d0d0;*/
-  /*padding: 10px;*/
-  padding: 0;
-  z-index: 11000; /* modalbox uses 10000 */
-}
-
-#dateselDiv #cancelImage {
-  position: relative;
-  left: -20px;
-  top: 10px;
-}
-
-.dateselTable #dateselMonthName {
-  font-size: 10pt;
-  text-align: center;
-  font-weight: bold;
-  background-color: #000080;
-  color: #ffffff;
-}
-.dateselTable #dateselMonthName img.clickable {
-  padding-left: 5px;
-  padding-right: 5px;
-}
-
-.dateselTable td {
-  text-align: center;
-  font-size: 10pt;
-  background-color: #c0c0c0;
-  padding: 1px;
-}
-
-.dateselTable td.today {
-  background-color: #ffff88;
-}
-.dateselTable td.selected {
-  background-color: #00ff00;
-}
-.dateselTable td.wdayname {
-  font-size: 8pt;
-  padding-left: 2px;
-  padding-right: 2px;
-}
-
-.button-icon {
-  width: 14px;
-  height: 14px;
-  filter: invert(1);
-  margin-right: 10px;
-}
-.button-icon-inverse {
-  width: 14px;
-  height: 14px;
-  margin-right: 10px;
-}
-
-.bullet {
-  width: 0.3em;
-  height: 0.3em;
-}
-
-/* No 2nd level submenu built into Bootstrap v4.
-   Source: https://ricard.dev/bootstrap-4-second-level-menu-nav/ */
-
-.dropdown-submenu {
-  position: relative;
-}
-
-.dropdown-submenu a::after {
-  transform: rotate(-90deg);
-  position: absolute;
-  right: 6px;
-  top: .8em;
-}
-
-.dropdown-submenu .dropdown-menu {
-  top: 0;
-  left: 100%;
-  margin-left: .1rem;
-  margin-right: .1rem;
-}
-@media(prefers-reduced-motion: no-preference) {
-  :has(:target) {
-    scroll-behavior: smooth;
-    scroll-padding-top: 2rem;
+  border: 1px solid #c0c0c0;
+  & tr:nth-child(odd) td {
+    background-color: #e0e0e0;
   }
+  & th {
+    background-color: #d0d0d0;
+  }
+}
+
+#securityAuditNotes {
+  margin: 1.25rem;
+  border: 1px solid var(--tablebg);
+  & li {
+    margin-block: .25rem;
+  }
+}
+
+#timeentryduration, #timeentryend, #timeentrystart, #timezonenotice {
+  visibility: hidden;
+}
+
+#trailer, #trailer label {
+  margin: 0;
+  padding: 0;
+}
+
+#useriframe {
+  block-size: 17.5rem;
+}
+
+#viewd {
+  & th {
+    border-inline-end: 1px solid var(--tablebg);
+    padding: .0625rem;
+    & .row {
+      border-inline-end: 0;
+    }
+  }
+}
+
+#viewr {
+  &.row {
+    block-size: 2.5rem;
+    vertical-align: top;
+    &.small {
+      background-color: none;
+      font-size: .5rem;
+    }
+  }
+}
+
+#viewt {
+  & div {
+    & table {
+      & th {
+      inline-size: 10%;
+      }
+      }
+  }
+  & table.timebar {
+    inline-size: 100%;
+    & a {
+      text-align: inherit;
+    }
+    /* & dh {
+ // Craig, what is 'dh'?      inline-size: 90%;
+    }
+ */    & th {
+      inline-size: 10%;
+    }
+  }
+  & td {
+    &.entry {
+      padding: 0;
+    }
+    &.main {
+      margin: 0;
+      padding: 0;
+    }
+    &.timebar {
+      inline-size: 90%;
+      background-color: #ffffff;
+      color: #999999;
+      font-size: .625rem;
+      text-align: center;
+    }
+    padding: 0;
+    }
+  }
+}
+
+#viewt {
+  table.timebar {
+    & a {
+      text-align: inherit;
+    }
+    & dh,  & div td {
+      inline-size: 90%;
+    }
+  }
+  & td.timebar {
+    inline-size: 90%;
+    background-color: #ffffff;
+    color: #999999;
+    font-size: .625rem;
+  }
+  & .entry, & .main, & .yardstick td {
+    padding: 0;
+  }
+  & .main {
+    margin: 0;
+  }
+      & .yardstick td {
+    border: 1px solid #999999;
+  }
+}
+
+#viewv .row {
+  padding: 0 .3125rem;
+  text-align: left;
+}
+
+:is(#viewm, #viewr, #viewv, #vieww, #week) td {
+  padding-inline-start: .1875rem;
+  font-size: var(--fs--1);
+}
+
+:is(#viewm, #viewt, #viewv, #vieww) .row {
+  inline-size: 10%;
+  vertical-align: top;
+}
+
+:is(#viewm, #viewv, #vieww) :is(.row, .today), #viewt th {
+  inline-size: 10%;
+}
+
+:is(#viewm, #viewv, #vieww) .today {
+  inline-size: 10%;
+}
+
+:is(#viewr, #week, #weekdetails) th a {
+  color: var(--thfg);
+}
+
+:is(#vieww, #week) th {
+  inline-size: 12%;
+}
+
+#week .row {
+  inline-size: 5%;
+  block-size: 2.5rem;
+  vertical-align: top;
+}
+
+#weekdetails .main {
+  inline-size: 90%;
+  & th {
+    inline-size: 100%;
+    padding: .125rem;
+  }
+  & td {
+    block-size: 4.6875rem;
+  }
+}
+
+#weekform {
+  margin-block-end: 0;
+  text-align: center;
+}
+
+#weekform, #yearform {
+  margin-block-end: 0;
+}
+
+#year .minical {
+  display: block;
+  & caption {
+    margin: 0 auto;
+  }
+  & tr,  & td {
+    vertical-align: top;
+  }
+  & td {
+    text-align: center;
+  }
+}
+
+#yearform {
+  clear: inline-end;
+  margin-block-end: 0;
+  text-align: end;
 }
