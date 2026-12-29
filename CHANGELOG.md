@@ -15,6 +15,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Removed
 
+## [v1.9.35] - 2026-12-28
+
+### Fixed
+- SQL injection through the user-name sort order: any logged-in user could
+  store a `USER_SORT_ORDER` preference that was concatenated into ORDER BY.
+  It is now an admin-only setting, and only the two orders Admin > Settings
+  offers ever reach SQL.
+
+### Removed
+- Legacy XML web-services API (`ws/`). It was never shipped in releases, had
+  not run on PHP 8 (`ws_init()` loaded the configuration in function scope),
+  and carried unfixed SQL injection and authorization holes that would have
+  become live had it been revived. Use `mcp.php` instead.
+- Legacy Java client library (`java/`) for the removed `ws/` API. Never
+  shipped in releases.
+
 ## [v1.9.34] - 2026-12-26
 
 ### Fixed
