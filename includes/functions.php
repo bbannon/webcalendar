@@ -2699,7 +2699,7 @@ function get_last_view ( $clear=true ) {
 function get_my_nonusers ( $user = '', $add_public = false, $reason = 'invite' ) {
   global $GROUPS_ENABLED, $is_admin, $is_nonuser, $is_nonuser_admin,
   $login, $my_nonuser_array, $my_user_array, $PUBLIC_ACCESS,
-  $PUBLIC_ACCESS_FULLNAME, $USER_SEES_ONLY_HIS_GROUPS, $USER_SORT_ORDER;
+  $PUBLIC_ACCESS_FULLNAME, $USER_SEES_ONLY_HIS_GROUPS;
 
   $this_user = ( empty ( $user ) ? $login : $user );
   // Return the global variable (cached).
@@ -2748,8 +2748,7 @@ function get_my_nonusers ( $user = '', $add_public = false, $reason = 'invite' )
     // Add $this_user to beginning of query params.
     array_unshift ( $groups, $this_user );
     $rows = dbi_get_cached_rows ( $sql . ' )
-  ORDER BY '
-       . ( empty ( $USER_SORT_ORDER ) ? '' : "$USER_SORT_ORDER" ), $groups );
+  ORDER BY ' . user_sort_order_sql(), $groups );
     if ( $rows ) {
       for ( $i = 0, $cnt = count ( $rows ); $i < $cnt; $i++ ) {
         $row = $rows[$i];
@@ -2806,7 +2805,7 @@ function get_my_nonusers ( $user = '', $add_public = false, $reason = 'invite' )
  */
 function get_my_users ( $user = '', $reason = 'invite' ) {
   global $GROUPS_ENABLED, $is_admin, $is_nonuser, $is_nonuser_admin,
-  $login, $my_user_array, $USER_SEES_ONLY_HIS_GROUPS, $USER_SORT_ORDER;
+  $login, $my_user_array, $USER_SEES_ONLY_HIS_GROUPS;
 
   $this_user = ( empty ( $user ) ? $login : $user );
   // Return the global variable (cached).
@@ -2854,8 +2853,7 @@ function get_my_users ( $user = '', $reason = 'invite' ) {
       ( $groupcnt == 1 ? '= ?' : 'IN ( ?' . str_repeat ( ',?', $groupcnt - 1 ) . ' )' );
 
     $rows = dbi_get_cached_rows ( $sql . ' ORDER BY '
-       . ( empty ( $USER_SORT_ORDER ) ? '' : "$USER_SORT_ORDER, " )
-       . 'webcal_group_user.cal_login', $groups );
+       . user_sort_order_sql() . ', webcal_group_user.cal_login', $groups );
     if ( $rows ) {
       for ( $i = 0, $cnt = count ( $rows ); $i < $cnt; $i++ ) {
         $row = $rows[$i];
@@ -2898,7 +2896,7 @@ function get_my_users ( $user = '', $reason = 'invite' ) {
  * - <var>cal_is_public</var>
  */
 function get_nonuser_cals ( $user = '', $remote = false ) {
-  global $is_admin, $USER_SORT_ORDER;
+  global $is_admin;
 
   $count = 0;
   $query_params = $ret = [];
@@ -2912,8 +2910,7 @@ function get_nonuser_cals ( $user = '', $remote = false ) {
   }
 
   $rows = dbi_get_cached_rows ( $sql . 'ORDER BY '
-     . ( empty ( $USER_SORT_ORDER ) ? '' : "$USER_SORT_ORDER, " ) . 'cal_login',
-    $query_params );
+     . user_sort_order_sql() . ', cal_login', $query_params );
   if ( $rows ) {
     for ( $i = 0, $cnt = count ( $rows ); $i < $cnt; $i++ ) {
       $row = $rows[$i];
@@ -5993,16 +5990,12 @@ function sort_events_insensitive ( $a, $b ) {
  * @params passed automatically by usort, don't pass them in your call.
  */
 function sort_users ( $a, $b ) {
-  global $USER_SORT_ORDER;
-
   $first = strnatcmp ( strtolower ( $a['cal_firstname'] ),
     strtolower ( $b['cal_firstname'] ) );
   $last = strnatcmp ( strtolower ( $a['cal_lastname'] ),
     strtolower ( $b['cal_lastname'] ) );
 
-  return ( ( empty ( $USER_SORT_ORDER )
-      ? 'cal_lastname, cal_firstname,'
-      : "$USER_SORT_ORDER," ) == 'cal_lastname, cal_firstname,'
+  return ( user_sort_order_sql() == 'cal_lastname, cal_firstname'
     ? ( empty ( $last ) ? $first : $last )
     : ( empty ( $first ) ? $last : $first ) );
 }
@@ -8068,9 +8061,28 @@ function is_system_only_setting ( $name ) {
       'SELF_REGISTRATION_FULL', 'REMOTES_ENABLED', 'ENABLE_CAPTCHA',
       'MCP_SERVER_ENABLED', 'MCP_WRITE_ACCESS', 'MCP_RATE_LIMIT',
       'SERVER_URL', 'mode',
+      // Concatenated into ORDER BY; see user_sort_order_sql().
+      'USER_SORT_ORDER',
     ] );
 
   return isset ( $systemOnly[$name] );
+}
+
+/**
+ * The ORDER BY columns for user lists, from the USER_SORT_ORDER setting.
+ *
+ * The setting is concatenated into SQL, so only the two orders that
+ * Admin > Settings offers are ever returned; anything else falls back to the
+ * default. USER_SORT_ORDER is also system-only, so a user preference cannot
+ * set it.
+ *
+ * @return string 'cal_lastname, cal_firstname' or 'cal_firstname, cal_lastname'
+ */
+function user_sort_order_sql () {
+  global $USER_SORT_ORDER;
+
+  return ( ( $USER_SORT_ORDER ?? '' ) === 'cal_firstname, cal_lastname'
+    ? 'cal_firstname, cal_lastname' : 'cal_lastname, cal_firstname' );
 }
 
 /**
